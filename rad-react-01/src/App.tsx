@@ -1,77 +1,50 @@
-import { useState } from "react";
-
-interface User {
-  name: string;
-  age: number;
-  email: string;
-}
+import axios from "axios"
+import React, { useEffect, useState } from "react"
 
 const App = () => {
-  const [name, setName] = useState<string>("");
-  const [age, setAge] = useState<number>(0);
-  const [email, setEmail] = useState<string>("");
+  const [customers, setCustomers] = useState([])
 
-  const [userList, setUserList] = useState<User[]>([]); // list of users
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();  
-
-    if (!name || !email || !age) {
-      return alert("Please fill all fields...");
+  const fetchCustomer = async () => {
+    // fetch
+    // promise -> future result, object
+    try {
+      const res: any = await axios.get("http://localhost:5000/api/v1/customer")
+      console.log(res)
+      setCustomers(res.data.data)
+    } catch (err) {
+      console.error(err)
     }
+  }
 
-    const user: User = { name, age, email }; // correct object
-    //fetch()
-    setUserList(prev => [...prev, user]); // add user to list
+  // const fetchCustomer = () => {
+  //   const res = axios.get("http://localhost:5000/api/v1/customer")
+  //   res
+  //     .then((result) => {
+  //       setCustomers(result.data.data)
+  //     })
+  //     .catch((err) => {
+  //       console.error(err)
+  //     })
+  // }
 
-    // clear form
-    setName("");
-    setAge(0);
-    setEmail("");
-  };
+  // mounting
+  // render
+  useEffect(() => {
+    fetchCustomer()
+  }, [])
 
   return (
     <div>
-      <h4>Form Data:</h4>
-      <h4>Name: {name}</h4>
-      <h4>Age: {age}</h4>
-      <h4>Email: {email}</h4>
-
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <br />
-        <input
-          type="number"
-          placeholder="Age"
-          value={age}
-          onChange={(e) => setAge(Number(e.target.value))}
-        />
-        <br />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <br />
-        <button type="submit">Submit</button>
-      </form>
-
-      <h4>All Users:</h4>
-      <ul>
-        {userList.map((u, i) => (
-          <li key={i}>
-            {u.name} - {u.age} - {u.email}
-          </li>
-        ))}
-      </ul>
+      {customers.map((customer: any) => (
+        <div>
+          <h1>Name: {customer?.name || "N/A"}</h1>
+          <p>Age: {customer?.age || "N/A"}</p>
+          <p>Admin: {customer?.isAdmin}</p>
+          <p>Email: {customer?.email || "N/A"}</p>
+        </div>
+      ))}
     </div>
-  );
-};
+  )
+}
 
-export default App;
+export default App
